@@ -89,3 +89,12 @@ def test_metrics_count_unhandled_errors_as_500():
     client = TestClient(create_app(BrokenStore()), raise_server_exceptions=False)
     assert client.get("/abc").status_code == 500
     assert 'route="/{code}",status="500"} 1.0' in client.get("/metrics").text
+
+
+def test_redis_outage_is_reported_as_temporary(client_with_redis_down):
+    for response in (
+        client_with_redis_down.get("/abc"),
+        client_with_redis_down.post("/links", json={"url": "https://example.com"}),
+    ):
+        assert response.status_code == 503
+        assert response.headers["retry-after"] == "5"

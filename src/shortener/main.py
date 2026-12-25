@@ -7,7 +7,7 @@ from typing import Annotated
 
 import redis
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import AfterValidator, BaseModel, HttpUrl
 
 from shortener.faults import Faults
@@ -39,6 +39,13 @@ def create_app(
 ) -> FastAPI:
     faulty = [Depends((faults or Faults()).inject)]
     app = FastAPI(title="URL shortener")
+
+    @app.exception_handler(redis.RedisError)
+    def store_unavailable(request: Request, error: redis.RedisError) -> JSONResponse:
+        """503 tells callers that the problem is temporary, unlike 500."""
+        return JSONResponse(
+            {"detail": "Link store is unreachable"}, 503, headers={"Retry-After": "5"}
+        )
 
     # Fixed paths are registered before /{code}, which would otherwise match them.
     add_metrics(app)

@@ -6,10 +6,11 @@ import string
 from typing import Annotated
 
 import redis
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import AfterValidator, BaseModel, HttpUrl
 
+from shortener.faults import Faults
 from shortener.metrics import add_metrics
 from shortener.store import MemoryStore, RedisStore, Store
 
@@ -33,7 +34,10 @@ class Link(BaseModel):
     short_url: str
 
 
-def create_app(store: Store, public_base_url: str | None = None) -> FastAPI:
+def create_app(
+    store: Store, public_base_url: str | None = None, faults: Faults | None = None
+) -> FastAPI:
+    faulty = [Depends((faults or Faults()).inject)]
     app = FastAPI(title="URL shortener")
 
     # Fixed paths are registered before /{code}, which would otherwise match them.
@@ -51,7 +55,7 @@ def create_app(store: Store, public_base_url: str | None = None) -> FastAPI:
             raise HTTPException(503, "Link store is unreachable")
         return {"status": "ready"}
 
-    @app.post("/links", status_code=201)
+    @app.post("/links", status_code=201, dependencies=faulty)
     def create_link(body: LinkRequest, request: Request) -> Link:
         for _ in range(MAX_CODE_ATTEMPTS):
             code = new_code()
@@ -60,7 +64,7 @@ def create_app(store: Store, public_base_url: str | None = None) -> FastAPI:
                 return Link(code=code, url=body.url, short_url=f"{base}/{code}")
         raise HTTPException(503, "Could not create a short link, please try again")
 
-    @app.get("/{code}")
+    @app.get("/{code}", dependencies=faulty)
     def follow_link(code: str) -> RedirectResponse:
         url = store.get(code)
         if url is None:
@@ -81,4 +85,8 @@ def app_from_env() -> FastAPI:
         store: Store = RedisStore(client)
     else:
         store = MemoryStore()
-    return create_app(store, os.environ.get("PUBLIC_BASE_URL"))
+    faults = Faults(
+        error_rate=float(os.environ.get("FAULT_ERROR_RATE", 0)),
+        latency_ms=float(os.environ.get("FAULT_LATENCY_MS", 0)),
+    )
+    return create_app(store, os.environ.get("PUBLIC_BASE_URL"), faults)

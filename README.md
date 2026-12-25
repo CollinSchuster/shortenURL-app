@@ -25,6 +25,8 @@ make down
 |---|---|
 | `REDIS_URL` | Where links are stored. Without it they are kept in memory and lost on restart |
 | `PUBLIC_BASE_URL` | Address used in short links. Defaults to the address of the request |
+| `FAULT_ERROR_RATE` | Share of user requests to fail on purpose, from 0 to 1. For testing releases |
+| `FAULT_LATENCY_MS` | Delay added to each user request on purpose |
 
 ## CI
 

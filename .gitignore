@@ -1,0 +1,19 @@
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig
+*.kubeconfig
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.coverage

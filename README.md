@@ -1,6 +1,6 @@
-# testCase-app
+# shortenURL-app
 
-A small URL shortener in Python and FastAPI. It exists to be built, scanned, signed and deployed by a GitOps pipeline. How it is deployed lives in `testCase-gitops`.
+A small URL shortener in Python and FastAPI. It exists to be built, scanned, signed and deployed by a GitOps pipeline. How it is deployed lives in `shortenURL-gitops`.
 
 | Request | Result |
 |---|---|

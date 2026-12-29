@@ -1,6 +1,6 @@
-# testCase-app
+# shortenURL-app
 
-URL shortener deployed by the pipeline in `../testCase-gitops`. The project plan, decisions and progress log are in `../testCase-gitops/CLAUDE.md`.
+URL shortener deployed by the pipeline in `../shortenURL-gitops`. The project plan, decisions and progress log are in `../shortenURL-gitops/CLAUDE.md`.
 
 - `make lint test scan` must pass before a commit.
 - Write the failing test first.

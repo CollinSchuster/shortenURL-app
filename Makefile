@@ -1,4 +1,4 @@
-IMAGE ?= testcase-app:dev
+IMAGE ?= shortenurl-app:dev
 
 .PHONY: help lint test image scan up down
 help: ## List the targets

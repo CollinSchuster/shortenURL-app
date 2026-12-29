@@ -3,7 +3,7 @@ name: shortener
 services:
   app:
     build: .
-    image: testcase-app:dev
+    image: shortenurl-app:dev
     ports: ["127.0.0.1:8000:8000"]
     environment:
       REDIS_URL: redis://redis:6379/0
